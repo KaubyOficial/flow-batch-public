@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flow Batch</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header>
+    <h1>Flow Batch</h1>
+    <span id="tabState" class="pill">checking…</span>
+  </header>
+
+  <section>
+    <label class="field">
+      <span>Mode</span>
+      <select id="mode">
+        <option value="image">Image (text → image)</option>
+        <option value="video-text">Video (text → video)</option>
+        <option value="video-frames">Video from image (start frame → video)</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Prompts <small id="promptCount">0</small></span>
+      <textarea id="prompts" rows="9" placeholder="One prompt per line"></textarea>
+    </label>
+    <label class="check"><input type="checkbox" id="blankLineSplit" /> Prompts are separated by a blank line (allows multi-line prompts)</label>
+  </section>
+
+  <section id="imageSettings">
+    <h2>Image settings</h2>
+    <div class="grid">
+      <label class="field"><span>Model</span>
+        <select id="imageModel">
+          <option value="Nano Banana 2.1">Nano Banana 2.1</option>
+          <option value="Nano Banana Pro">Nano Banana Pro</option>
+          <option value="Nano Banana 2 Lite">Nano Banana 2 Lite</option>
+          <option value="">Keep Flow's current</option>
+        </select>
+      </label>
+      <label class="field"><span>Aspect</span>
+        <select id="imageAspect">
+          <option>16:9</option><option>4:3</option><option>1:1</option><option>3:4</option><option>9:16</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section id="videoSettings">
+    <h2>Video settings</h2>
+    <div class="grid">
+      <label class="field"><span>Model</span>
+        <select id="videoModel">
+          <option value="Omni 1.2 Flash">Omni 1.2 Flash</option>
+          <option value="Veo 3.1 - Lite">Veo 3.1 - Lite</option>
+          <option value="Veo 3.1 - Fast">Veo 3.1 - Fast</option>
+          <option value="Veo 3.1 - Quality">Veo 3.1 - Quality</option>
+          <option value="Omni 1.1 Flash">Omni 1.1 Flash</option>
+          <option value="">Keep Flow's current</option>
+        </select>
+      </label>
+      <label class="field"><span>Aspect</span>
+        <select id="videoAspect"><option>16:9</option><option>9:16</option></select>
+      </label>
+      <label class="field"><span>Resolution</span>
+        <select id="resolution"><option>720p</option><option>360p</option></select>
+      </label>
+      <label class="field"><span>Duration (s)</span>
+        <input id="duration" type="number" min="3" max="15" value="8" />
+      </label>
+    </div>
+    <p class="note">Video spends Flow credits (720p · 8 s · x2 showed 48 credits). Images on Nano Banana 2.1 showed 0.</p>
+  </section>
+
+  <section>
+    <div class="grid">
+      <label class="field"><span>Outputs per prompt</span>
+        <select id="count"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+      </label>
+      <label class="field"><span>At the same time</span>
+        <input id="maxInFlight" type="number" min="1" max="6" value="2" />
+      </label>
+      <label class="field"><span>Wait between (s)</span>
+        <span class="pair"><input id="delayMin" type="number" min="10" value="10" /> – <input id="delayMax" type="number" min="10" value="25" /></span>
+      </label>
+      <label class="field"><span>Retries if it fails</span>
+        <input id="retries" type="number" min="0" max="5" value="5" />
+      </label>
+    </div>
+  </section>
+
+  <section id="imagesSection">
+    <h2 id="imagesTitle">Reference images (optional)</h2>
+    <input id="images" type="file" accept="image/*" multiple />
+    <label class="field" id="imageUseField"><span>How to use them</span>
+      <select id="imageUse">
+        <option value="each">Image 1 → prompt 1, image 2 → prompt 2 … (one image for all if only one)</option>
+        <option value="all">All images on every prompt</option>
+      </select>
+    </label>
+    <div id="endFramesField">
+      <h2>End frames (optional)</h2>
+      <input id="endImages" type="file" accept="image/*" multiple />
+    </div>
+    <p id="imagesInfo" class="note"></p>
+  </section>
+
+  <section>
+    <h2>Download</h2>
+    <div class="grid">
+      <label class="field"><span>Quality</span>
+        <select id="quality">
+          <option value="original">Original (image 1K · video 720p)</option>
+          <option value="upscaled">Upscaled (image 2K · video 1080p)</option>
+          <option value="none">Don't download</option>
+        </select>
+      </label>
+      <label class="field"><span>Folder inside Downloads</span>
+        <input id="folder" type="text" placeholder="flow-batch/…" />
+      </label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Pipeline</h2>
+    <label class="check"><input id="auto" type="checkbox" checked /> Take lists from the capcut-director pipeline automatically</label>
+    <p id="pipelineState" class="note"></p>
+  </section>
+
+  <div class="actions">
+    <button id="start" class="primary">Start</button>
+    <button id="stop">Stop</button>
+    <button id="retryFailed">Retry failed</button>
+    <button id="clear">Clear list</button>
+  </div>
+  <p id="message" class="note"></p>
+
+  <section>
+    <h2>Progress <small id="summary"></small></h2>
+    <ol id="jobs"></ol>
+  </section>
+
+  <details>
+    <summary>Log</summary>
+    <pre id="log"></pre>
+  </details>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

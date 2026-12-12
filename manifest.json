@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Flow Batch",
+  "version": "1.4.1",
+  "description": "Run a list of prompts on Google Flow (images and video) and download the results.",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "tabs",
+    "sidePanel",
+    "downloads",
+    "debugger",
+    "alarms",
+    "contentSettings"
+  ],
+  "host_permissions": [
+    "*://flow.google.com/*",
+    "*://flow-content.google/*",
+    "*://*.googleusercontent.com/*",
+    "*://*.googlevideo.com/*",
+    "http://127.0.0.1:5295/*",
+    "http://localhost:5295/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Flow Batch"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://flow.google.com/*"
+      ],
+      "js": [
+        "selectors.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
